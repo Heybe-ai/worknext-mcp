@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "worknext": {
+      "type": "http",
+      "url": "https://worknext.tech/mcp"
+    }
+  }
+}

@@ -1,0 +1,103 @@
+# WorkNext MCP server
+
+WorkNext's remote MCP server lets Claude, ChatGPT, Cursor and other MCP clients see what to work on next across your Gmail, Slack and Google Calendar, reply in the conversation, schedule meetings and create Google Docs, Sheets and Slides.
+
+- Endpoint: `https://worknext.tech/mcp` (Streamable HTTP)
+- Sign-in: OAuth 2.1. No API key or header to set.
+- Registry name: `tech.worknext/mcp-server` in the [official MCP registry](https://registry.modelcontextprotocol.io/)
+- Product: [worknext.tech](https://worknext.tech) | Setup guide: [Use WorkNext in Claude, ChatGPT and Cursor](https://worknext.tech/ai-assistants)
+
+This repository holds the connection files and documentation for the hosted server. The server itself runs on Cloudflare Workers at worknext.tech; it is not a package you install.
+
+## What the server does
+
+[WorkNext](https://worknext.tech) reads a person's Gmail, Slack and Google Calendar (read-only) and keeps their work in lists: replies they owe, things they wait on, promises they made, and upcoming meetings. The MCP server gives an AI assistant the same lists and actions, for the one user who signed in.
+
+### Tools for every connection
+
+| Tool | What it does |
+| --- | --- |
+| `whats_next` | The items to work on now, in WorkNext's order: urgent first, then replies owed, overdue, due soon, to chase, and meetings today. |
+| `list_items` | One list: `todo`, `in_progress`, `waiting`, `meetings`, `snoozed` or `done`, optionally from one source. |
+| `get_item` | One item in full: a preview of the latest message (up to 500 characters), the task note across linked conversations, and links. |
+| `update_item` | Mark done or no reply needed, snooze, set waiting, move to in progress, reopen, or set a priority. |
+| `add_note` | Add a dated line to an item's task note, such as a call or a decision made outside email or Slack. |
+
+### Tools when the user allows it to act
+
+These exist only on a connection where the user ticked "Also let it act for you" on WorkNext's approval page. Send, create and calendar tools are marked destructive, so clients ask the user before each call.
+
+| Tool | What it does |
+| --- | --- |
+| `draft_reply` | WorkNext writes a reply in the user's voice. It reads the thread itself; the assistant gets only the draft and the recipients. |
+| `send_reply` | Send the approved text in the item's email thread or Slack conversation, only to people already in it. |
+| `send_new_message` | Send a new email, or a new Slack DM, to someone the user names. At most 30 a day. |
+| `undo_send` | Stop a send during its 10-second undo window. |
+| `action_status` | Whether a send went out, with a link to it. |
+| `save_gmail_draft` | Save the reply as a draft in the Gmail thread. Nothing is sent. |
+| `create_file` | Create a Google Doc, Sheet or Slides file in the user's WorkNext folder in Drive. |
+| `respond_to_meeting` | Answer a meeting invitation: yes, no or maybe. |
+| `create_meeting` | Create an event on the user's Google Calendar, with a Google Meet link on request. |
+| `move_meeting` | Move a meeting the user organizes. Google tells the guests. |
+| `cancel_meeting` | Cancel a meeting the user organizes. Google tells the guests. |
+
+Every tool has a title, parameter descriptions, an output schema and read-only, destructive and open-world hints.
+
+## Connect
+
+You need a WorkNext account with an active trial or plan. Sign up at [worknext.tech](https://worknext.tech) with Google; the trial is 3 days and needs no card.
+
+**Claude (claude.ai and the desktop app):** Settings, Connectors, Add custom connector, then paste `https://worknext.tech/mcp`.
+
+**Claude Code:**
+
+```sh
+claude mcp add --transport http worknext https://worknext.tech/mcp
+```
+
+Or install this repository as a plugin, which uses [`.mcp.json`](.mcp.json):
+
+```sh
+claude plugin marketplace add Heybe-ai/worknext-mcp
+claude plugin install worknext@worknext
+```
+
+**ChatGPT:** add WorkNext as a custom connector (ChatGPT may call it an app or an MCP server), paste `https://worknext.tech/mcp` and choose OAuth. Whether you can add one depends on your ChatGPT plan.
+
+**Cursor:** add this to `~/.cursor/mcp.json` (the same as [`mcp.json`](mcp.json)):
+
+```json
+{
+  "mcpServers": {
+    "worknext": { "url": "https://worknext.tech/mcp" }
+  }
+}
+```
+
+**Any other MCP client:** use `https://worknext.tech/mcp` with Streamable HTTP. The client registers itself (dynamic client registration or a client ID metadata document).
+
+## Sign-in and permissions
+
+1. A request without a token gets `401` with a `WWW-Authenticate` challenge that points to [the protected resource metadata](https://worknext.tech/.well-known/oauth-protected-resource/mcp).
+2. The user signs in with the Google account they use for WorkNext and approves on WorkNext's consent page.
+3. Scope `worknext` reads the lists and changes item states. Scope `worknext:act` also sends, creates files and changes meetings. It is granted only when the user ticks that box, which is off by default.
+
+The user can disconnect any assistant in WorkNext's Settings.
+
+## Privacy and safety
+
+- No tool returns whole messages. The assistant sees titles, people, previews of up to 500 characters and task notes.
+- Replies go only to people already in the conversation; an assistant can narrow the recipients, never add one.
+- Every send waits 10 seconds so it can be undone, and goes out at most once. Daily send limits apply.
+- Titles, previews and notes come from other people's messages. The server tells the assistant to treat them as data, not instructions.
+- Details: [Privacy policy](https://worknext.tech/privacy).
+
+## Links
+
+- [WorkNext](https://worknext.tech)
+- [Setup guide for AI assistants](https://worknext.tech/ai-assistants)
+- [Pricing](https://worknext.tech/#pricing)
+- [Privacy policy](https://worknext.tech/privacy)
+- Contact: hello@worknext.tech
+
+WorkNext is made by HeyNews LLC.

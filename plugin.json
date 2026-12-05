@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "worknext",
+  "version": "0.6.0",
+  "description": "What to work on next from your Gmail, Slack and Google Calendar. Reply, schedule and create Google Docs, Sheets and Slides.",
+  "author": { "name": "WorkNext", "email": "hello@worknext.tech", "url": "https://worknext.tech" },
+  "homepage": "https://worknext.tech/ai-assistants",
+  "repository": "https://github.com/Heybe-ai/worknext-mcp",
+  "license": "MIT",
+  "keywords": ["worknext", "mcp", "gmail", "slack", "google-calendar", "productivity", "email"],
+  "logo": "https://worknext.tech/brand/worknext-mark-white-on-green-512.png"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "worknext",
+  "description": "WorkNext's plugin: connects Claude to the WorkNext MCP server for Gmail, Slack and Google Calendar.",
+  "owner": {
+    "name": "WorkNext",
+    "email": "hello@worknext.tech"
+  },
+  "plugins": [
+    {
+      "name": "worknext",
+      "source": "./",
+      "description": "What to work on next from your Gmail, Slack and Google Calendar. Reply, schedule and create Google Docs, Sheets and Slides.",
+      "strict": true
+    }
+  ]
+}
