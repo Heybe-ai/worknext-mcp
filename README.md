@@ -74,6 +74,12 @@ claude plugin install worknext@worknext
 }
 ```
 
+**Gemini CLI:** install this repository as an extension, which uses [`gemini-extension.json`](gemini-extension.json). Gemini CLI opens the sign-in the first time it connects.
+
+```sh
+gemini extensions install https://github.com/Heybe-ai/worknext-mcp
+```
+
 **Any other MCP client:** use `https://worknext.tech/mcp` with Streamable HTTP. The client registers itself (dynamic client registration or a client ID metadata document).
 
 ## Sign-in and permissions
