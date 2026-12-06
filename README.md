@@ -4,7 +4,7 @@ WorkNext's remote MCP server lets Claude, ChatGPT, Cursor and other MCP clients 
 
 - Endpoint: `https://worknext.tech/mcp` (Streamable HTTP)
 - Sign-in: OAuth 2.1. No API key or header to set.
-- Registry name: `tech.worknext/mcp-server` in the [official MCP registry](https://registry.modelcontextprotocol.io/)
+- Registry name: `tech.worknext/mcp-server` in the [official MCP registry](https://registry.modelcontextprotocol.io/). Also in the [Claude directory](https://claude.ai/directory/worknext) and on [Glama](https://glama.ai/mcp/connectors/tech.worknext/mcp-server).
 - Product: [worknext.tech](https://worknext.tech) | Setup guide: [Use WorkNext in Claude, ChatGPT and Cursor](https://worknext.tech/ai-assistants)
 
 This repository holds the connection files and documentation for the hosted server. The server itself runs on Cloudflare Workers at worknext.tech; it is not a package you install.
@@ -47,7 +47,11 @@ Every tool has a title, parameter descriptions, an output schema and read-only, 
 
 You need a WorkNext account with an active trial or plan. Sign up at [worknext.tech](https://worknext.tech) with Google; the trial is 3 days and needs no card.
 
-**Claude (claude.ai and the desktop app):** Settings, Connectors, Add custom connector, then paste `https://worknext.tech/mcp`.
+[![Add WorkNext to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=worknext&config=eyJ1cmwiOiJodHRwczovL3dvcmtuZXh0LnRlY2gvbWNwIn0%3D)
+[![Install WorkNext in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522worknext%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fworknext.tech%252Fmcp%2522%257D)
+[![Add WorkNext to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=worknext&config=%7B%22url%22%3A%22https%3A%2F%2Fworknext.tech%2Fmcp%22%7D)
+
+**Claude (claude.ai and the desktop app):** find WorkNext in the [Claude directory](https://claude.ai/directory/worknext) and click Connect, or open Settings, Connectors, Add custom connector, then paste `https://worknext.tech/mcp`.
 
 **Claude Code:**
 
@@ -73,6 +77,8 @@ claude plugin install worknext@worknext
   }
 }
 ```
+
+**Codex:** run `codex mcp add worknext --url https://worknext.tech/mcp`. If the sign-in does not open, run `codex mcp login worknext`.
 
 **Gemini CLI:** install this repository as an extension, which uses [`gemini-extension.json`](gemini-extension.json). Gemini CLI opens the sign-in the first time it connects.
 
