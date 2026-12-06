@@ -17,9 +17,8 @@
     "google-calendar",
     "productivity"
   ],
-  "icon": ".claude-plugin/icon.png",
   "privacyPolicyUrl": "https://worknext.tech/privacy",
   "documentationUrl": "https://worknext.tech/ai-assistants",
   "termsOfServiceUrl": "https://worknext.tech/terms",
-  "supportUrl": "mailto:hello@worknext.tech"
+  "supportUrl": "https://worknext.tech/ai-assistants"
 }
