@@ -1,5 +1,6 @@
 {
   "name": "worknext",
+  "displayName": "WorkNext",
   "description": "What to work on next from your Gmail, Slack and Google Calendar. Reply, schedule and create Google Docs, Sheets and Slides.",
   "version": "0.6.0",
   "author": {
@@ -17,5 +18,8 @@
     "productivity"
   ],
   "icon": ".claude-plugin/icon.png",
-  "privacyPolicyUrl": "https://worknext.tech/privacy"
+  "privacyPolicyUrl": "https://worknext.tech/privacy",
+  "documentationUrl": "https://worknext.tech/ai-assistants",
+  "termsOfServiceUrl": "https://worknext.tech/terms",
+  "supportUrl": "mailto:hello@worknext.tech"
 }
