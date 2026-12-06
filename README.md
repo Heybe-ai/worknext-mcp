@@ -84,6 +84,12 @@ claude plugin install worknext@worknext
 
 The user can disconnect any assistant in WorkNext's Settings.
 
+## Network and credentials
+
+- **Network:** the plugin and configs in this repository connect to one endpoint, `https://worknext.tech/mcp`, over Streamable HTTP. Sign-in uses WorkNext's OAuth endpoints on the same host (`/authorize`, `/oauth/token`, `/oauth/register`).
+- **Credentials:** none are stored in this repository or read from your machine. The MCP client gets an OAuth token when the user signs in with Google and approves on WorkNext's consent page.
+- **Local code:** none. This repository has no scripts, hooks or skills; it only points clients at the hosted server.
+
 ## Privacy and safety
 
 - No tool returns whole messages. The assistant sees titles, people, previews of up to 500 characters and task notes.
