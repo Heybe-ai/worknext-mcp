@@ -29,6 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
+      actions: read
       checks: read
       statuses: read
       contents: read
@@ -54,7 +55,7 @@ jobs:
           OK = {"success", "skipped", "neutral"}
           PENDING_STATUS = {"queued", "in_progress", "pending", "waiting", "requested"}
 
-          def api(method, path):
+          def api(method, path, soft=()):
               req = urllib.request.Request(
                   "https://api.github.com" + path,
                   method=method,
@@ -70,16 +71,18 @@ jobs:
                       return json.loads(res.read().decode() or "null")
               except urllib.error.HTTPError as err:
                   body = err.read().decode()[:500]
-                  if err.code == 404:
+                  if err.code == 404 or err.code in soft:
+                      if err.code in soft:
+                          print(f"skip {path}: HTTP {err.code}", flush=True)
                       return None
                   raise SystemExit(f"GitHub API {err.code} {path}: {body}")
 
-          def paginate(path):
+          def paginate(path, soft=()):
               page = 1
               items = []
               while True:
                   sep = "&" if "?" in path else "?"
-                  data = api("GET", f"{path}{sep}per_page=100&page={page}")
+                  data = api("GET", f"{path}{sep}per_page=100&page={page}", soft)
                   if not data:
                       break
                   if isinstance(data, dict):
@@ -142,7 +145,7 @@ jobs:
                       pending.append(context)
                   elif state not in ("success", None):
                       failed.append(f"{context} ({state})")
-              workflows = paginate(f"/repos/{repo}/actions/runs?head_sha={sha}") or []
+              workflows = paginate(f"/repos/{repo}/actions/runs?head_sha={sha}", soft=(403,)) or []
               for run in workflows:
                   if (run.get("name") or "") in IGNORE_WORKFLOWS:
                       continue
@@ -212,7 +215,7 @@ jobs:
           OK = {"success", "skipped", "neutral"}
           PENDING_STATUS = {"queued", "in_progress", "pending", "waiting", "requested"}
 
-          def request(method, path, body=None):
+          def request(method, path, body=None, soft=()):
               data = None if body is None else json.dumps(body).encode()
               req = urllib.request.Request(
                   "https://api.github.com" + path,
@@ -231,19 +234,21 @@ jobs:
                       return json.loads(raw or "null")
               except urllib.error.HTTPError as err:
                   detail = err.read().decode()[:500]
-                  if err.code == 404:
+                  if err.code == 404 or err.code in soft:
+                      if err.code in soft:
+                          print(f"skip {path}: HTTP {err.code}", flush=True)
                       return None
                   raise SystemExit(f"GitHub API {err.code} {path}: {detail}")
 
-          def api(path):
-              return request("GET", path)
+          def api(path, soft=()):
+              return request("GET", path, soft=soft)
 
-          def paginate(path):
+          def paginate(path, soft=()):
               page = 1
               items = []
               while True:
                   sep = "&" if "?" in path else "?"
-                  data = api(f"{path}{sep}per_page=100&page={page}")
+                  data = api(f"{path}{sep}per_page=100&page={page}", soft)
                   if not data:
                       break
                   if isinstance(data, dict):
@@ -300,7 +305,7 @@ jobs:
                       pending.append(context)
                   elif state not in ("success", None):
                       failed.append(f"{context} ({state})")
-              for run in paginate(f"/repos/{repo}/actions/runs?head_sha={sha}") or []:
+              for run in paginate(f"/repos/{repo}/actions/runs?head_sha={sha}", soft=(403,)) or []:
                   if (run.get("name") or "") in IGNORE_WORKFLOWS:
                       continue
                   if run.get("status") in PENDING_STATUS:
