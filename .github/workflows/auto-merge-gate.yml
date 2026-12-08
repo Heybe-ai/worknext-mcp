@@ -1,0 +1,366 @@
+name: auto-merge-gate
+
+# One required check, all-checks, stands in for every other check on the pull
+# request. Squash auto-merge stays blocked until this passes. Resolved review
+# threads and the up-to-date branch rule are enforced by the repository ruleset.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+  workflow_dispatch:
+    inputs:
+      round:
+        description: Backfill round for open pull requests
+        required: false
+        default: "1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auto-merge-gate-${{ github.event.pull_request.number || 'backfill' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+jobs:
+  all-checks:
+    name: all-checks
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      checks: read
+      statuses: read
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Wait until every other check succeeds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          python3 - << 'PY'
+          import json, os, time, urllib.error, urllib.request
+
+          token = os.environ["GH_TOKEN"]
+          repo = os.environ["REPO"]
+          sha = os.environ["SHA"]
+          number = int(os.environ["PR"])
+          IGNORE_CHECKS = {"all-checks", "auto-merge-gate / all-checks", "backfill"}
+          IGNORE_WORKFLOWS = {"auto-merge-gate"}
+          FAIL = {"failure", "cancelled", "timed_out", "action_required", "startup_failure", "stale"}
+          OK = {"success", "skipped", "neutral"}
+          PENDING_STATUS = {"queued", "in_progress", "pending", "waiting", "requested"}
+
+          def api(method, path):
+              req = urllib.request.Request(
+                  "https://api.github.com" + path,
+                  method=method,
+                  headers={
+                      "Authorization": "Bearer " + token,
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "User-Agent": "heybe-auto-merge-gate",
+                  },
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as res:
+                      return json.loads(res.read().decode() or "null")
+              except urllib.error.HTTPError as err:
+                  body = err.read().decode()[:500]
+                  if err.code == 404:
+                      return None
+                  raise SystemExit(f"GitHub API {err.code} {path}: {body}")
+
+          def paginate(path):
+              page = 1
+              items = []
+              while True:
+                  sep = "&" if "?" in path else "?"
+                  data = api("GET", f"{path}{sep}per_page=100&page={page}")
+                  if not data:
+                      break
+                  if isinstance(data, dict):
+                      if "check_runs" in data:
+                          batch = data["check_runs"]
+                      elif "workflow_runs" in data:
+                          batch = data["workflow_runs"]
+                      elif "statuses" in data:
+                          return data
+                      else:
+                          break
+                  else:
+                      batch = data
+                  if not batch:
+                      break
+                  items.extend(batch)
+                  if len(batch) < 100:
+                      break
+                  page += 1
+              return items
+
+          def changes_requested():
+              reviews = paginate(f"/repos/{repo}/pulls/{number}/reviews") or []
+              latest = {}
+              for review in reviews:
+                  state = review.get("state")
+                  if state in (None, "COMMENTED", "PENDING"):
+                      continue
+                  user = (review.get("user") or {}).get("login") or "?"
+                  latest[user] = state
+              blockers = [user for user, state in latest.items() if state == "CHANGES_REQUESTED"]
+              return blockers
+
+          def snapshot():
+              runs = paginate(f"/repos/{repo}/commits/{sha}/check-runs") or []
+              newest = {}
+              for run in runs:
+                  name = run.get("name") or ""
+                  if name in IGNORE_CHECKS:
+                      continue
+                  current = newest.get(name)
+                  if current is None or (run.get("id") or 0) > (current.get("id") or 0):
+                      newest[name] = run
+              failed = []
+              pending = []
+              for name, run in newest.items():
+                  status = run.get("status")
+                  conclusion = run.get("conclusion")
+                  if status != "completed":
+                      pending.append(name)
+                  elif conclusion in FAIL or conclusion not in OK:
+                      failed.append(f"{name} ({conclusion or status})")
+              combined = api("GET", f"/repos/{repo}/commits/{sha}/status") or {}
+              for status in combined.get("statuses") or []:
+                  context = status.get("context") or ""
+                  if context in IGNORE_CHECKS:
+                      continue
+                  state = status.get("state")
+                  if state == "pending":
+                      pending.append(context)
+                  elif state not in ("success", None):
+                      failed.append(f"{context} ({state})")
+              workflows = paginate(f"/repos/{repo}/actions/runs?head_sha={sha}") or []
+              for run in workflows:
+                  if (run.get("name") or "") in IGNORE_WORKFLOWS:
+                      continue
+                  if run.get("status") in PENDING_STATUS:
+                      pending.append(run.get("name") or "workflow")
+                  elif run.get("conclusion") in FAIL:
+                      failed.append(f"{run.get('name')} ({run.get('conclusion')})")
+              return sorted(set(failed)), sorted(set(pending))
+
+          blockers = changes_requested()
+          if blockers:
+              raise SystemExit("A review requests changes: " + ", ".join(blockers))
+
+          deadline = time.time() + 40 * 60
+          started = time.time()
+          stable_since = None
+          while time.time() < deadline:
+              failed, pending = snapshot()
+              blockers = changes_requested()
+              if blockers:
+                  raise SystemExit("A review requests changes: " + ", ".join(blockers))
+              if failed:
+                  raise SystemExit("Checks failed: " + ", ".join(failed))
+              now = time.time()
+              if pending:
+                  print("waiting on " + ", ".join(pending), flush=True)
+                  stable_since = None
+                  time.sleep(15)
+                  continue
+              if stable_since is None:
+                  stable_since = now
+              if now - started >= 45 and now - stable_since >= 30:
+                  print("every other check succeeded")
+                  raise SystemExit(0)
+              time.sleep(10)
+
+          raise SystemExit("Timed out after 40 minutes waiting for other checks")
+          PY
+
+  backfill:
+    name: backfill
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      checks: write
+      statuses: read
+      contents: read
+      pull-requests: read
+      actions: write
+    steps:
+      - name: Post all-checks onto open pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ROUND: ${{ github.event.inputs.round || '1' }}
+        run: |
+          python3 - << 'PY'
+          import json, os, time, urllib.error, urllib.request
+
+          token = os.environ["GH_TOKEN"]
+          repo = os.environ["REPO"]
+          round_n = int(os.environ.get("ROUND") or "1")
+          IGNORE_CHECKS = {"all-checks", "auto-merge-gate / all-checks", "backfill"}
+          IGNORE_WORKFLOWS = {"auto-merge-gate"}
+          FAIL = {"failure", "cancelled", "timed_out", "action_required", "startup_failure", "stale"}
+          OK = {"success", "skipped", "neutral"}
+          PENDING_STATUS = {"queued", "in_progress", "pending", "waiting", "requested"}
+
+          def request(method, path, body=None):
+              data = None if body is None else json.dumps(body).encode()
+              req = urllib.request.Request(
+                  "https://api.github.com" + path,
+                  data=data,
+                  method=method,
+                  headers={
+                      "Authorization": "Bearer " + token,
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "User-Agent": "heybe-auto-merge-gate",
+                  },
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as res:
+                      raw = res.read().decode()
+                      return json.loads(raw or "null")
+              except urllib.error.HTTPError as err:
+                  detail = err.read().decode()[:500]
+                  if err.code == 404:
+                      return None
+                  raise SystemExit(f"GitHub API {err.code} {path}: {detail}")
+
+          def api(path):
+              return request("GET", path)
+
+          def paginate(path):
+              page = 1
+              items = []
+              while True:
+                  sep = "&" if "?" in path else "?"
+                  data = api(f"{path}{sep}per_page=100&page={page}")
+                  if not data:
+                      break
+                  if isinstance(data, dict):
+                      if "check_runs" in data:
+                          batch = data["check_runs"]
+                      elif "workflow_runs" in data:
+                          batch = data["workflow_runs"]
+                      else:
+                          break
+                  else:
+                      batch = data
+                  if not batch:
+                      break
+                  items.extend(batch)
+                  if len(batch) < 100:
+                      break
+                  page += 1
+              return items
+
+          def changes_requested(number):
+              reviews = paginate(f"/repos/{repo}/pulls/{number}/reviews") or []
+              latest = {}
+              for review in reviews:
+                  state = review.get("state")
+                  if state in (None, "COMMENTED", "PENDING"):
+                      continue
+                  user = (review.get("user") or {}).get("login") or "?"
+                  latest[user] = state
+              return [user for user, state in latest.items() if state == "CHANGES_REQUESTED"]
+
+          def snapshot(sha):
+              runs = paginate(f"/repos/{repo}/commits/{sha}/check-runs") or []
+              newest = {}
+              for run in runs:
+                  name = run.get("name") or ""
+                  if name in IGNORE_CHECKS:
+                      continue
+                  current = newest.get(name)
+                  if current is None or (run.get("id") or 0) > (current.get("id") or 0):
+                      newest[name] = run
+              failed, pending = [], []
+              for name, run in newest.items():
+                  if run.get("status") != "completed":
+                      pending.append(name)
+                  elif run.get("conclusion") in FAIL or run.get("conclusion") not in OK:
+                      failed.append(f"{name} ({run.get('conclusion') or run.get('status')})")
+              combined = api(f"/repos/{repo}/commits/{sha}/status") or {}
+              for status in combined.get("statuses") or []:
+                  context = status.get("context") or ""
+                  if context in IGNORE_CHECKS:
+                      continue
+                  state = status.get("state")
+                  if state == "pending":
+                      pending.append(context)
+                  elif state not in ("success", None):
+                      failed.append(f"{context} ({state})")
+              for run in paginate(f"/repos/{repo}/actions/runs?head_sha={sha}") or []:
+                  if (run.get("name") or "") in IGNORE_WORKFLOWS:
+                      continue
+                  if run.get("status") in PENDING_STATUS:
+                      pending.append(run.get("name") or "workflow")
+                  elif run.get("conclusion") in FAIL:
+                      failed.append(f"{run.get('name')} ({run.get('conclusion')})")
+              return sorted(set(failed)), sorted(set(pending))
+
+          def post(sha, conclusion, summary):
+              request("POST", f"/repos/{repo}/check-runs", {
+                  "name": "all-checks",
+                  "head_sha": sha,
+                  "status": "completed",
+                  "conclusion": conclusion,
+                  "output": {"title": "all-checks", "summary": summary},
+              })
+
+          meta = api(f"/repos/{repo}")
+          default = meta["default_branch"]
+          pulls = paginate(f"/repos/{repo}/pulls?state=open&base={default}") or []
+          deadline = time.time() + 20 * 60
+          posted = set()
+          pending_left = []
+          while True:
+              pending_left = []
+              for pull in pulls:
+                  number = pull["number"]
+                  if number in posted:
+                      continue
+                  sha = pull["head"]["sha"]
+                  blockers = changes_requested(number)
+                  if blockers:
+                      post(sha, "failure", "A review requests changes: " + ", ".join(blockers))
+                      posted.add(number)
+                      print(f"#{number} changes requested", flush=True)
+                      continue
+                  failed, pending = snapshot(sha)
+                  if failed:
+                      post(sha, "failure", "Checks failed: " + ", ".join(failed))
+                      posted.add(number)
+                      print(f"#{number} failed", flush=True)
+                      continue
+                  if pending:
+                      pending_left.append(number)
+                      continue
+                  post(sha, "success", "Every other check succeeded.")
+                  posted.add(number)
+                  print(f"#{number} green", flush=True)
+              if not pending_left or time.time() >= deadline:
+                  break
+              print("still waiting: " + ", ".join(f"#{n}" for n in pending_left), flush=True)
+              time.sleep(30)
+
+          if pending_left and round_n < 3:
+              request("POST", f"/repos/{repo}/actions/workflows/auto-merge-gate.yml/dispatches", {
+                  "ref": default,
+                  "inputs": {"round": str(round_n + 1)},
+              })
+              print(f"redispatched round {round_n + 1} for {pending_left}", flush=True)
+          elif pending_left:
+              print("still pending: " + ", ".join(f"#{n}" for n in pending_left), flush=True)
+          PY
+
