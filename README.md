@@ -11,7 +11,7 @@ This repository holds the connection files and documentation for the hosted serv
 
 ## What the server does
 
-[WorkNext](https://worknext.tech) reads a person's Gmail, Slack and Google Calendar (read-only) and keeps their work in lists: replies they owe, things they wait on, promises they made, and upcoming meetings. The MCP server gives an AI assistant the same lists and actions, for the one user who signed in.
+[WorkNext](https://worknext.tech) reads a person's Gmail, Slack and Google Calendar (read-only) and keeps their work in lists: replies they owe, things they wait on, promises they made, upcoming meetings, and links they saved. The MCP server gives an AI assistant the same lists and actions, for the one user who signed in.
 
 ### Tools for every connection
 
@@ -22,6 +22,7 @@ This repository holds the connection files and documentation for the hosted serv
 | `get_item` | One item in full: a preview of the latest message (up to 500 characters), the task note across linked conversations, and links. |
 | `update_item` | Mark done or no reply needed, snooze, set waiting, move to in progress, reopen, or set a priority. |
 | `add_note` | Add a dated line to an item's task note, such as a call or a decision made outside email or Slack. |
+| `save_link` | Save a web page (an X post, an article, a grant, a tool) to the user's lists. WorkNext reads it once and gives it a priority, a next step and any deadline; a plain read lands as FYI and clears after 14 days if untouched. |
 
 ### Tools when the user allows it to act
 

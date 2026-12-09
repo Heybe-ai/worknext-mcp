@@ -1,6 +1,6 @@
 {
   "name": "worknext",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "What to work on next from your Gmail, Slack and Google Calendar. Reply, schedule and create Google Docs, Sheets and Slides.",
   "mcpServers": {
     "worknext": {
