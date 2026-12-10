@@ -81,6 +81,8 @@ claude plugin install worknext@worknext
 
 **Codex:** run `codex mcp add worknext --url https://worknext.tech/mcp`. If the sign-in does not open, run `codex mcp login worknext`.
 
+**Kiro Power:** Open **Powers**, choose **Add Custom Power**, and import `https://github.com/Heybe-ai/worknext-mcp` from GitHub. In Kiro CLI, clone this repository and run `kiro-cli powers install .` from its root. Sign in to WorkNext when prompted and ask Kiro to "Run my Daily WorkNext Review." Keep "Also let it act for you" unchecked for the review.
+
 **Gemini CLI:** install this repository as an extension, which uses [`gemini-extension.json`](gemini-extension.json). Gemini CLI opens the sign-in the first time it connects.
 
 ```sh

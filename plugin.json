@@ -7,6 +7,5 @@
   "homepage": "https://worknext.tech/ai-assistants",
   "repository": "https://github.com/Heybe-ai/worknext-mcp",
   "license": "MIT",
-  "keywords": ["worknext", "mcp", "gmail", "slack", "google-calendar", "productivity", "email"],
-  "logo": "https://worknext.tech/brand/worknext-mark-white-on-green-512.png"
+  "keywords": ["worknext", "mcp", "gmail", "slack", "google-calendar", "productivity", "email"]
 }
