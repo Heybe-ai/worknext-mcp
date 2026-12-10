@@ -7,7 +7,7 @@ WorkNext's remote MCP server lets Claude, ChatGPT, Cursor and other MCP clients 
 - Registry name: `tech.worknext/mcp-server` in the [official MCP registry](https://registry.modelcontextprotocol.io/). Also in the [Claude directory](https://claude.ai/directory/worknext) and on [Glama](https://glama.ai/mcp/connectors/tech.worknext/mcp-server).
 - Product: [worknext.tech](https://worknext.tech) | Setup guide: [Use WorkNext in Claude, ChatGPT and Cursor](https://worknext.tech/ai-assistants)
 
-This repository holds the connection files and documentation for the hosted server. The server itself runs on Cloudflare Workers at worknext.tech; it is not a package you install.
+This repository holds the connection files and the Daily WorkNext Review skill for the hosted server. The server runs on Cloudflare Workers at worknext.tech.
 
 ## What the server does
 
@@ -17,7 +17,7 @@ This repository holds the connection files and documentation for the hosted serv
 
 | Tool | What it does |
 | --- | --- |
-| `whats_next` | The items to work on now, in WorkNext's order: urgent first, then replies owed, overdue, due soon, to chase, and meetings today. |
+| `whats_next` | The items to work on now in WorkNext's order. Urgent work comes first, followed by promises due today or overdue, replies owed, and other follow-ups. |
 | `list_items` | One list: `todo`, `in_progress`, `waiting`, `meetings`, `snoozed` or `done`, optionally from one source. |
 | `get_item` | One item in full: a preview of the latest message (up to 500 characters), the task note across linked conversations, and links. |
 | `update_item` | Mark done or no reply needed, snooze, set waiting, move to in progress, reopen, or set a priority. |
@@ -87,7 +87,25 @@ claude plugin install worknext@worknext
 gemini extensions install https://github.com/Heybe-ai/worknext-mcp
 ```
 
+**OpenClaw:** add WorkNext and sign in with the standard WorkNext grant.
+
+```sh
+openclaw mcp add worknext --url https://worknext.tech/mcp --transport streamable-http \
+  --auth oauth --oauth-scope worknext --no-probe
+openclaw mcp login worknext
+```
+
 **Any other MCP client:** use `https://worknext.tech/mcp` with Streamable HTTP. The client registers itself (dynamic client registration or a client ID metadata document).
+
+## Daily WorkNext Review
+
+This [skill](skills/daily-worknext-review/SKILL.md) gives you a short review of what to do first, replies you owe, and overdue work. Install it for Codex, Claude Code or OpenClaw with the [skills CLI](https://skills.sh/docs):
+
+```sh
+npx skills add Heybe-ai/worknext-mcp --skill daily-worknext-review
+```
+
+Connect WorkNext using the setup above, then ask your assistant to "Run my Daily WorkNext Review." The skill reads your existing lists and works with the standard WorkNext grant. Leave "Also let it act for you" unchecked for this workflow.
 
 ## Sign-in and permissions
 
@@ -101,7 +119,7 @@ The user can disconnect any assistant in WorkNext's Settings.
 
 - **Network:** the plugin and configs in this repository connect to one endpoint, `https://worknext.tech/mcp`, over Streamable HTTP. Sign-in uses WorkNext's OAuth endpoints on the same host (`/authorize`, `/oauth/token`, `/oauth/register`).
 - **Credentials:** none are stored in this repository or read from your machine. The MCP client gets an OAuth token when the user signs in with Google and approves on WorkNext's consent page.
-- **Local code:** none. This repository has no scripts, hooks or skills; it only points clients at the hosted server.
+- **Local code:** none. This repository has connection files and a text skill. It includes no executable scripts or hooks.
 
 ## Privacy and safety
 
