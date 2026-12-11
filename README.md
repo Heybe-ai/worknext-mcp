@@ -97,6 +97,8 @@ openclaw mcp add worknext --url https://worknext.tech/mcp --transport streamable
 openclaw mcp login worknext
 ```
 
+**Hermes Agent:** The [Hermes plugin](hermes/README.md) bundles the Daily WorkNext Review with the hosted MCP connection.
+
 **Any other MCP client:** use `https://worknext.tech/mcp` with Streamable HTTP. The client registers itself (dynamic client registration or a client ID metadata document).
 
 ## Daily WorkNext Review
