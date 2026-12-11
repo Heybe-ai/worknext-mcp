@@ -32,7 +32,7 @@ These exist only on a connection where the user ticked "Also let it act for you"
 | --- | --- |
 | `draft_reply` | WorkNext writes a reply in the user's voice. It reads the thread itself; the assistant gets only the draft and the recipients. |
 | `send_reply` | Send the approved text in the item's email thread or Slack conversation, only to people already in it. |
-| `send_new_message` | Send a new email, or a new Slack DM, to someone the user names. At most 30 a day. |
+| `send_new_message` | Send a new email, or a new Slack DM, to someone the user names. With several Gmail accounts or Slack workspaces connected, `from` picks the account it goes from (one of the user's own, never guessed); without it, the first one. At most 30 a day. |
 | `undo_send` | Stop a send during its 10-second undo window. |
 | `action_status` | Whether a send went out, with a link to it. |
 | `save_gmail_draft` | Save the reply as a draft in the Gmail thread. Nothing is sent. |
