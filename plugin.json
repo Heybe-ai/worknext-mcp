@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "worknext",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "What to work on next from your Gmail, Slack and Google Calendar. Reply, schedule and create Google Docs, Sheets and Slides.",
   "author": { "name": "WorkNext", "email": "hello@worknext.tech", "url": "https://worknext.tech" },
   "homepage": "https://worknext.tech/ai-assistants",
