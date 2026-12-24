@@ -1,6 +1,6 @@
 # WorkNext MCP server
 
-WorkNext's remote MCP server lets Claude, ChatGPT, Cursor and other MCP clients see what to work on next across your Gmail, Slack and Google Calendar, reply in the conversation, schedule meetings and create Google Docs, Sheets and Slides.
+WorkNext's remote MCP server lets Claude, ChatGPT, Cursor and other MCP clients see what to work on next across your Gmail and Google Calendar, reply by email, schedule meetings and create Google Docs, Sheets and Slides.
 
 - Endpoint: `https://worknext.tech/mcp` (Streamable HTTP)
 - Sign-in: OAuth 2.1. No API key or header to set.
@@ -11,7 +11,9 @@ This repository holds the connection files and the Daily WorkNext Review skill f
 
 ## What the server does
 
-[WorkNext](https://worknext.tech) reads a person's Gmail, Slack and Google Calendar (read-only) and keeps their work in lists: replies they owe, things they wait on, promises they made, upcoming meetings, and links they saved. The MCP server gives an AI assistant the same lists and actions, for the one user who signed in.
+[WorkNext](https://worknext.tech) reads a person's Gmail and Google Calendar (read-only) and keeps their work in lists: replies they owe, things they wait on, promises they made, upcoming meetings, and links they saved. The MCP server gives an AI assistant those lists and actions, for the one user who signed in.
+
+The server does not return Slack data. If a user has Slack connected in WorkNext, Slack items and tasks that include a Slack conversation appear only in the WorkNext app, so an assistant's list can be shorter than the one in the app.
 
 ### Tools for every connection
 
@@ -21,7 +23,7 @@ This repository holds the connection files and the Daily WorkNext Review skill f
 | `list_items` | One list: `todo`, `in_progress`, `waiting`, `meetings`, `snoozed` or `done`, optionally from one source. |
 | `get_item` | One item in full: a preview of the latest message (up to 500 characters), the task note across linked conversations, and links. |
 | `update_item` | Mark done or no reply needed, snooze, set waiting, move to in progress, reopen, or set a priority. |
-| `add_note` | Add a dated line to an item's task note, such as a call or a decision made outside email or Slack. |
+| `add_note` | Add a dated line to an item's task note, such as a call or a decision made outside email. |
 | `save_link` | Save a web page (an X post, an article, a grant, a tool) to the user's lists. WorkNext reads it once and gives it a priority, a next step and any deadline; a plain read lands as FYI and clears after 14 days if untouched. |
 
 ### Tools when the user allows it to act
@@ -31,8 +33,8 @@ These exist only on a connection where the user ticked "Also let it act for you"
 | Tool | What it does |
 | --- | --- |
 | `draft_reply` | WorkNext writes a reply in the user's voice. It reads the thread itself; the assistant gets only the draft and the recipients. |
-| `send_reply` | Send the approved text in the item's email thread or Slack conversation, only to people already in it. |
-| `send_new_message` | Send a new email, or a new Slack DM, to someone the user names. With several Gmail accounts or Slack workspaces connected, `from` picks the account it goes from (one of the user's own, never guessed); without it, the first one. At most 30 a day. |
+| `send_reply` | Send the approved text in the item's email thread, only to people already on it. |
+| `send_new_message` | Send a new email to someone the user names. With several Gmail accounts connected, `from` picks the account it goes from (one of the user's own, never guessed); without it, the first one. At most 30 a day. |
 | `undo_send` | Stop a send during its 10-second undo window. |
 | `action_status` | Whether a send went out, with a link to it. |
 | `save_gmail_draft` | Save the reply as a draft in the Gmail thread. Nothing is sent. |
