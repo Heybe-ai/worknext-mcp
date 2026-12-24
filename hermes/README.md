@@ -1,6 +1,6 @@
 # WorkNext for Hermes
 
-Run a Daily WorkNext Review in Hermes to see what to do first, who needs an answer, and what is overdue across Gmail, Slack, and Google Calendar.
+Run a Daily WorkNext Review in Hermes to see what to do first, who needs an answer, and what is overdue across Gmail and Google Calendar.
 
 ## Connect WorkNext
 

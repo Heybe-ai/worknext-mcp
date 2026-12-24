@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "worknext",
-  "version": "0.1.0",
-  "description": "Review what to work on first, who needs a reply, and what is overdue across Gmail, Slack, and Google Calendar.",
+  "version": "0.1.1",
+  "description": "Review what to work on first, who needs a reply, and what is overdue across Gmail and Google Calendar.",
   "author": {
     "name": "WorkNext",
     "email": "hello@worknext.tech",
