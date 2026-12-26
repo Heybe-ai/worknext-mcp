@@ -1,11 +1,11 @@
 # WorkNext MCP server
 
-WorkNext's remote MCP server lets Claude, ChatGPT, Cursor and other MCP clients see what to work on next across your Gmail and Google Calendar, reply by email, schedule meetings and create Google Docs, Sheets and Slides.
+WorkNext's remote MCP server lets Claude, ChatGPT, Grok Build (formerly Cursor) and other MCP clients see what to work on next across your Gmail and Google Calendar, reply by email, schedule meetings and create Google Docs, Sheets and Slides.
 
 - Endpoint: `https://worknext.tech/mcp` (Streamable HTTP)
 - Sign-in: OAuth 2.1. No API key or header to set.
 - Registry name: `tech.worknext/mcp-server` in the [official MCP registry](https://registry.modelcontextprotocol.io/). Also in the [Claude directory](https://claude.ai/directory/worknext) and on [Glama](https://glama.ai/mcp/connectors/tech.worknext/mcp-server).
-- Product: [worknext.tech](https://worknext.tech) | Setup guide: [Use WorkNext in Claude, ChatGPT and Cursor](https://worknext.tech/ai-assistants)
+- Product: [worknext.tech](https://worknext.tech) | Setup guide: [Use WorkNext in Claude, ChatGPT and Grok Build](https://worknext.tech/ai-assistants)
 
 This repository holds the connection files and the Daily WorkNext Review skill for the hosted server. The server runs on Cloudflare Workers at worknext.tech.
 
@@ -50,7 +50,7 @@ Every tool has a title, parameter descriptions, an output schema and read-only, 
 
 You need a WorkNext account with an active trial or plan. Sign up at [worknext.tech](https://worknext.tech) with Google; the trial is 3 days and needs no card.
 
-[![Add WorkNext to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=worknext&config=eyJ1cmwiOiJodHRwczovL3dvcmtuZXh0LnRlY2gvbWNwIn0%3D)
+[![Add WorkNext to Grok Build](https://img.shields.io/badge/Grok_Build-Install_Server-26251e?style=flat-square)](https://cursor.com/install-mcp?name=worknext&config=eyJ1cmwiOiJodHRwczovL3dvcmtuZXh0LnRlY2gvbWNwIn0%3D)
 [![Install WorkNext in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522worknext%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fworknext.tech%252Fmcp%2522%257D)
 [![Add WorkNext to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=worknext&config=%7B%22url%22%3A%22https%3A%2F%2Fworknext.tech%2Fmcp%22%7D)
 
@@ -71,7 +71,7 @@ claude plugin install worknext@worknext
 
 **ChatGPT:** add WorkNext as a custom connector (ChatGPT may call it an app or an MCP server), paste `https://worknext.tech/mcp` and choose OAuth. Whether you can add one depends on your ChatGPT plan.
 
-**Cursor:** add this to `~/.cursor/mcp.json` (the same as [`mcp.json`](mcp.json)):
+**Grok Build (formerly Cursor):** use the button above, whose link still says cursor.com, or add this to `~/.cursor/mcp.json` (the same as [`mcp.json`](mcp.json)). Grok Build kept the old folder name.
 
 ```json
 {
